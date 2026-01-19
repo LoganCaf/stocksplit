@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Data caches
+data/*.csv
+data/*.parquet
+
