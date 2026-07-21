@@ -1,13 +1,14 @@
-# StockSplitML (Public)
+# StockSplitML
 
-Public-safe, lightweight version of a larger research project exploring ML signals for event-driven trading.
+Reproducible machine-learning baseline for exploring event-driven trading signals with historical market data.
 
-The original private project used large precomputed feature tensors and model checkpoints that are not appropriate to publish. This repo provides a **reproducible baseline** that:
+The workflow:
 
-- Downloads historical price data via `yfinance`
-- Builds simple time-series features (returns + volatility)
-- Trains a small classifier to predict next-day direction
-- Runs a toy backtest that allocates between cash and the asset
+- Downloads historical prices with `yfinance`.
+- Builds lagged-return and rolling-volatility features.
+- Uses a chronological train/test split to avoid training on future observations.
+- Trains logistic regression to estimate next-day direction.
+- Compares a confidence-threshold strategy with buy-and-hold performance.
 
 ## Run
 
@@ -19,8 +20,14 @@ pip install -r requirements.txt
 python train_and_backtest.py --ticker SPY --start 2018-01-01 --end 2024-01-01
 ```
 
-## Notes
+The command reports held-out classification accuracy, final strategy equity, and final buy-and-hold equity.
 
-- This is **not** financial advice and is not intended for live trading.
-- Replace the baseline model/feature set with your own research for real work.
+Run the data-preparation tests with:
 
+```bash
+python -m unittest -v
+```
+
+## Scope
+
+This is a research baseline for evaluating the data and backtesting workflow. It is not financial advice or a live-trading system.

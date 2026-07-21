@@ -18,6 +18,19 @@ class Dataset:
     prices: pd.Series
 
 
+def normalize_close_prices(data: pd.DataFrame, ticker: str) -> pd.Series:
+    """Return one close-price series across yfinance column formats."""
+    close = data["Close"]
+    if isinstance(close, pd.DataFrame):
+        if ticker in close.columns:
+            close = close[ticker]
+        elif len(close.columns) == 1:
+            close = close.iloc[:, 0]
+        else:
+            raise ValueError(f"Could not select close prices for {ticker}.")
+    return close.dropna().rename(ticker)
+
+
 def build_features(close: pd.Series, lookback: int = 10) -> Dataset:
     """
     Build simple features from a close-price series.
@@ -37,6 +50,9 @@ def build_features(close: pd.Series, lookback: int = 10) -> Dataset:
 
     X = pd.DataFrame(feats).dropna()
     next_ret = returns.shift(-1).reindex(X.index)
+    valid_target = next_ret.notna()
+    X = X.loc[valid_target]
+    next_ret = next_ret.loc[valid_target]
     y = (next_ret > 0).astype(int)
     return Dataset(features=X, target=y, prices=close.reindex(X.index))
 
@@ -72,7 +88,7 @@ def main() -> None:
     if df.empty:
         raise SystemExit("No data returned from yfinance.")
 
-    close = df["Close"].dropna()
+    close = normalize_close_prices(df, args.ticker)
     dataset = build_features(close, lookback=args.lookback)
 
     X = dataset.features.to_numpy(dtype=np.float32)
@@ -100,4 +116,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
